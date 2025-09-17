@@ -1,15 +1,32 @@
-import { useGLTF, useTexture, Center, Sparkles } from "@react-three/drei";
+import { useGLTF, Center, Sparkles } from "@react-three/drei";
 import vertexShader from "./shaders/portal/vertex.glsl";
 import fragmentShader from "./shaders/portal/fragment.glsl";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useRef } from "react";
 import { useControls } from "leva";
 import { useDogAnimation } from "./hooks/dogAnimation";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { useMemo } from "react";
+import { useEffect } from "react";
+import * as THREE from "three";
 
 const Room = () => {
-  const { nodes } = useGLTF("./model/room.gltf");
-  const texture_wall = useTexture("./model/wall_bake.jpg");
-  const texture_object = useTexture("./model/object_bake.jpg");
+  //loader
+  const gl = useThree((state) => state.gl);
+  // const { nodes } = useGLTF(
+  //   "./model/opt/room1-opt.glb",
+  //   true,
+  //   true,
+  //   (loader) => {
+  //     const ktx2Loader = new KTX2Loader();
+  //     ktx2Loader.setTranscoderPath("./basis/");
+  //     ktx2Loader.detectSupport(gl);
+  //     loader.setKTX2Loader(ktx2Loader);
+  //     return loader;
+  //   }
+  // );
+
+  const { nodes } = useGLTF("./model/room1.gltf");
   const shaderMartRef = useRef();
   const neckRef = useRef();
   const coolerRef = useRef();
@@ -115,20 +132,46 @@ const Room = () => {
     update(neckRef, dt);
     coolerRef.current.rotation.z += dt * Math.PI * 2.0;
   });
-  texture_wall.flipY = false;
-  texture_object.flipY = false;
+
+  //materials
+  const emissiveMaterial = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: "#ffffff",
+      }),
+    []
+  );
+
+  useEffect(() => {
+    if (nodes.led_1)
+      nodes.led_1.material = new THREE.MeshBasicMaterial({ color: "#e58aff" });
+    if (nodes.led_2)
+      nodes.led_2.material = new THREE.MeshBasicMaterial({
+        color: "#f9e3ff",
+      });
+    if (nodes.led_ball) nodes.led_ball.material = emissiveMaterial;
+    if (nodes.light_bed) nodes.light_bed.material = emissiveMaterial;
+    if (nodes.neon_text) nodes.neon_text.material = emissiveMaterial;
+    if (nodes.pc_emissive)
+      nodes.pc_emissive.material = new THREE.MeshBasicMaterial({
+        color: "#76eaff",
+      });
+  }, []);
+
   console.log(nodes);
 
   return (
     <Center position={[0, 0.8, 0]}>
-      <primitive object={nodes.walls.geometry} />
-
-      <primitive object={nodes.objects.geometry} />
-
-      <primitive object={nodes.chair_handler} rotation={[0, 0.2, 0]} />
+      <primitive object={nodes.walls} />
+      <primitive object={nodes.objects} />
+      <primitive object={nodes.chair_handler} />
+      <primitive object={nodes.led_1} />
+      <primitive object={nodes.led_2} />
       <primitive object={nodes.led_ball} />
-
+      <primitive object={nodes.light_bed} />
+      <primitive object={nodes.neon_text} />
       <primitive object={nodes.dog_handler} ref={neckRef} />
+      <primitive object={nodes.pc_emissive} />
       <primitive object={nodes.cooler} ref={coolerRef} />
       <mesh position={nodes.portal.position} geometry={nodes.portal.geometry}>
         <shaderMaterial
@@ -148,46 +191,14 @@ const Room = () => {
             uGainScale: { value: 3.0 },
           }}
         />
-        <Sparkles
-          count={50}
-          size={5}
-          position={[-1.2, 3, -2.2]}
-          scale={1.3}
-          speed={0.4}
-        />
       </mesh>
-
-      <mesh
-        geometry={nodes.neon_text.geometry}
-        position={nodes.neon_text.position}
-      >
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
-      <mesh
-        geometry={nodes.light_bed.geometry}
-        position={nodes.light_bed.position}
-      >
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
-      <mesh
-        geometry={nodes.floor_led.geometry}
-        position={nodes.floor_led.position}
-      >
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
-      <mesh geometry={nodes.led_1.geometry} position={nodes.led_1.position}>
-        <meshBasicMaterial color="#e4a6ff" />
-      </mesh>
-      <mesh geometry={nodes.led_2.geometry} position={nodes.led_2.position}>
-        <meshBasicMaterial color="#f8e8ff" />
-      </mesh>
-
-      <mesh
-        geometry={nodes.pc_emissive.geometry}
-        position={nodes.pc_emissive.position}
-      >
-        <meshBasicMaterial color="#7be9ff" />
-      </mesh>
+      <Sparkles
+        count={50}
+        size={5}
+        position={[-1.2, 3, -2.2]}
+        scale={1.3}
+        speed={0.4}
+      />
     </Center>
   );
 };

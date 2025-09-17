@@ -10,7 +10,7 @@ const App = () => {
         outputColorSpace: THREE.SRGBColorSpace, // Importante
         toneMapping: THREE.NoToneMapping, // Para ver el bake 1:1
       }}
-      camera={{ fov: 45, position: [-5, 2] }}
+      camera={{ fov: 45, position: [-5, 2, 4] }}
     >
       <Experience />
     </Canvas>

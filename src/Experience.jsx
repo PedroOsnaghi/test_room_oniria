@@ -19,18 +19,36 @@ const Experience = () => {
     }),
     portal: button(() => {
       controls.current?.reset(true);
-      controls.current?.fitToBox(portalBoxRef.current, true);
-      controls.current?.rotate(1, 0, true);
+      controls.current.fitToBox(
+        new THREE.Box3().setFromCenterAndSize(
+          new THREE.Vector3(-1.2, 0.8, -3.0),
+          new THREE.Vector3(2, 2, 3)
+        ),
+        true
+      );
+      controls.current?.rotate(3, 1, true);
     }),
     ordenador: button(() => {
       controls.current?.reset(true);
-      controls.current?.fitToBox(pcRef.current, true);
-      controls.current?.rotate(-1, 1, true);
+      controls.current?.fitToBox(
+        new THREE.Box3().setFromCenterAndSize(
+          new THREE.Vector3(2.5, 0.2, -1),
+          new THREE.Vector3(1, 1, 2)
+        ),
+        true
+      );
+      controls.current?.rotate(0.7, 5, true);
     }),
     "🐶perrito": button(() => {
       controls.current?.reset(true);
-      controls.current?.fitToBox(dogRef.current, true);
-      controls.current?.rotate(-1, -0.5, true);
+      controls.current?.fitToBox(
+        new THREE.Box3().setFromCenterAndSize(
+          new THREE.Vector3(0, -0.8, 3),
+          new THREE.Vector3(1, 1, 1)
+        ),
+        true
+      );
+      controls.current?.rotate(0.7, -0.5, true);
     }),
   });
 
@@ -39,7 +57,7 @@ const Experience = () => {
       <CameraControls
         ref={controls}
         makeDefault
-        maxPolarAngle={THREE.MathUtils.degToRad(75)}
+        maxPolarAngle={THREE.MathUtils.degToRad(85)}
         minPolarAngle={THREE.MathUtils.degToRad(45)}
         maxAzimuthAngle={THREE.MathUtils.degToRad(0)}
         minAzimuthAngle={THREE.MathUtils.degToRad(-80)}
@@ -50,24 +68,6 @@ const Experience = () => {
       />
       <color attach="background" args={["#000000"]} />
       <Room />
-      <mesh
-        ref={portalBoxRef}
-        position={[-1.2, 0.5, -3.0]}
-        scale={2.0}
-        rotation-y={Math.PI / 5}
-        visible={false}
-      >
-        <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color="red" wireframe />
-      </mesh>
-      <mesh ref={pcRef} position={[2.5, -0.01, -1]} scale={2.0} visible={false}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color="red" wireframe />
-      </mesh>
-      <mesh ref={dogRef} position={[0, -0.8, 2.5]} scale={1.5} visible={false}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color="red" wireframe />
-      </mesh>
     </>
   );
 };
