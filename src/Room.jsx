@@ -1,9 +1,8 @@
 import { useGLTF, useTexture, Center, Sparkles } from "@react-three/drei";
-import * as THREE from "three";
 import vertexShader from "./shaders/portal/vertex.glsl";
 import fragmentShader from "./shaders/portal/fragment.glsl";
 import { useFrame } from "@react-three/fiber";
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import { useControls } from "leva";
 import { useDogAnimation } from "./hooks/dogAnimation";
 
@@ -122,12 +121,10 @@ const Room = () => {
 
   return (
     <Center position={[0, 0.8, 0]}>
-      <mesh geometry={nodes.walls.geometry} position={nodes.walls.position}>
-        <meshBasicMaterial map={texture_wall} />
-      </mesh>
-      <mesh geometry={nodes.objects.geometry} position={nodes.objects.position}>
-        <meshBasicMaterial map={texture_object} />
-      </mesh>
+      <primitive object={nodes.walls.geometry} />
+
+      <primitive object={nodes.objects.geometry} />
+
       <primitive object={nodes.chair_handler} rotation={[0, 0.2, 0]} />
       <primitive object={nodes.led_ball} />
 
